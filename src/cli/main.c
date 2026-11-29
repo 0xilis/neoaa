@@ -48,7 +48,7 @@ typedef enum {
 
 extern char *optarg;
 
-__attribute__((visibility ("hidden"))) static void show_help(void) {
+static void show_help(void) {
     printf("Usage: neoaa command <options>\n\n");
     printf("Commands:\n\n");
     printf(" archive: archive the contents of a directory.\n");
@@ -61,13 +61,13 @@ __attribute__((visibility ("hidden"))) static void show_help(void) {
     printf("Options:\n\n");
     printf(" -i: path to the input file or directory.\n");
     printf(" -o: path to the output file or directory.\n");
-    printf(" -a: algorithm for compression, lzfse (default), zlib, lzbitmap, lzraven, raw (no compression).\n");
+    printf(" -a: algorithm for compression, lzfse (default), zlib, lzbitmap, lzma, lzraven, raw (no compression).\n");
     printf(" -p: specify path of file in archive to unwrap.\n");
     /* printf(" -f: path of file to add to the .aar specified in -i.\n"); */
     printf(" -h: this ;-)\n\n");
 }
 
-__attribute__((visibility ("hidden"))) static void list_neo_aa_files(const char *inputPath) {
+static void list_neo_aa_files(const char *inputPath) {
     NeoAAArchiveGeneric genericArchive = neo_aa_archive_generic_from_path(inputPath);
     if (!genericArchive) {
         fprintf(stderr,"Not enough free memory to list files\n");
@@ -99,7 +99,7 @@ __attribute__((visibility ("hidden"))) static void list_neo_aa_files(const char 
     neo_aa_archive_plain_destroy_nozero(archive);
 }
 
-__attribute__((visibility ("hidden"))) static void add_file_in_neo_aa(const char *inputPath, const char *outputPath, const char *addPath, int compress) {
+static void add_file_in_neo_aa(const char *inputPath, const char *outputPath, const char *addPath, int compress) {
     NeoAAHeader header = neo_aa_header_create();
     if (!header) {
         fprintf(stderr,"Failed to create header\n");
@@ -190,7 +190,7 @@ __attribute__((visibility ("hidden"))) static void add_file_in_neo_aa(const char
     neo_aa_archive_plain_destroy_nozero(archive);
 }
 
-__attribute__((visibility ("hidden"))) static void wrap_file_in_neo_aa(const char *inputPath, const char *outputPath, int compress) {
+static void wrap_file_in_neo_aa(const char *inputPath, const char *outputPath, int compress) {
     NeoAAHeader header = neo_aa_header_create();
     if (!header) {
         fprintf(stderr,"Failed to create header\n");
@@ -267,7 +267,7 @@ __attribute__((visibility ("hidden"))) static void wrap_file_in_neo_aa(const cha
     neo_aa_archive_plain_destroy_nozero(archive);
 }
 
-__attribute__((visibility ("hidden"))) static void unwrap_file_out_of_neo_aa(const char *inputPath, const char *outputPath, char *pathString) {
+static void unwrap_file_out_of_neo_aa(const char *inputPath, const char *outputPath, char *pathString) {
     NeoAAArchiveGeneric genericArchive = neo_aa_archive_generic_from_path(inputPath);
     if (!genericArchive) {
         fprintf(stderr,"Not enough free memory to list files\n");
@@ -311,6 +311,46 @@ __attribute__((visibility ("hidden"))) static void unwrap_file_out_of_neo_aa(con
     }
     printf("Could not find file at the specified path in the project.\n");
     neo_aa_archive_plain_destroy_nozero(archive);
+}
+
+static int extract_archive_to_path(const char *inputPath, const char *outputPath) {
+    if (!inputPath || !outputPath) {
+        fprintf(stderr, "No input/output path.\n");
+        return -1;
+    }
+
+    FILE *fp = fopen(inputPath, "rb");
+    if (!fp) {
+        fprintf(stderr, "Failed to open input archive.\n");
+        return -1;
+    }
+
+    unsigned char magic[4];
+
+    if (fread(magic, 1, sizeof(magic), fp) != sizeof(magic)) {
+        fprintf(stderr, "Failed to read archive magic.\n");
+        fclose(fp);
+        return -1;
+    }
+
+    fclose(fp);
+
+    if (memcmp(magic, "AEA1", 4) == 0) {
+        if (neo_aea_extract_to_path(inputPath, outputPath, NULL, NULL, NULL, 0, NULL, 0) != 0) {
+            fprintf(stderr, "Failed to extract AEA archive.\n");
+            return -1;
+        }
+
+        return 0;
+    }
+
+    /* If not AEA, assume AA01 / YAA1... */
+    if (neo_aa_extract_aar_to_path_err(inputPath, outputPath) != 0) {
+        fprintf(stderr, "Failed to extract AAR archive.\n");
+        return -1;
+    }
+
+    return 0;
 }
 
 int main(int argc, const char * argv[]) {
@@ -388,8 +428,8 @@ int main(int argc, const char * argv[]) {
         } else if (NEOAA_CMD_EXTRACT == neoaaCommand) {
             printf("Usage: neoaa extract --input <input> --output <output>\n\n");
             printf("Options:\n");
-            printf("-i, --input <input>    path to the input aar to extract\n");
-            printf("-o, --output <output>  path to the output directory for aar\n\n");
+            printf("-i, --input <input>    path to the input aar/aea to extract\n");
+            printf("-o, --output <output>  path to the output directory for aar, or output file for aea\n\n");
         } else if (NEOAA_CMD_LIST == neoaaCommand) {
             printf("Usage: neoaa list --input <input>\n\n");
             printf("Options:\n");
@@ -434,6 +474,8 @@ int main(int argc, const char * argv[]) {
             compress = NEO_AA_COMPRESSION_LZBITMAP;
         } else if (!strncmp(algorithmString, "lzraven", 7)) {
             compress = NEO_AA_COMPRESSION_LZRAVEN;
+        } else if (!strncmp(algorithmString, "lzma", 4)) {
+            compress = NEO_AA_COMPRESSION_LZMA;
         } else {
             /* Default compression is LZFSE */
             compress = NEO_AA_COMPRESSION_LZFSE;
@@ -485,7 +527,7 @@ int main(int argc, const char * argv[]) {
             printf("No -o specified.\n");
             return 0;
         }
-        neo_aa_extract_aar_to_path(inputPath, outputPath);
+        extract_archive_to_path(inputPath, outputPath);
     } else if (NEOAA_CMD_ARCHIVE == neoaaCommand) {
         if (!outputPath) {
             printf("No -o specified.\n");
