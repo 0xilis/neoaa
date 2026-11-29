@@ -23,7 +23,7 @@ output: $(buildDir) $(MANIFEST_OBJ)
 
 	@ # Build neoaa CLI tool
 	@echo "building neoaa..."
-	@$(CC) src/cli/*.c -Lbuild/usr/lib -Lsrc/lib/build/lzfse/lib -Lsrc/lib/build/libzbitmap/lib -o build/usr/bin/neoaa -lNeoAppleArchive -llzfse -lzbitmap -lz -llzma -lssl -lcrypto $(CFLAGS) -L/opt/homebrew/opt/openssl@3/lib
+	@$(CC) $(MANIFEST_OBJ) src/cli/*.c -Lbuild/usr/lib -Lsrc/lib/build/lzfse/lib -Lsrc/lib/build/libzbitmap/lib -o build/usr/bin/neoaa -lNeoAppleArchive -llzfse -lzbitmap -lz -llzma -lssl -lcrypto $(CFLAGS) -L/opt/homebrew/opt/openssl@3/lib
 
 $(buildDir):
 	@echo "Creating Build Directory"
