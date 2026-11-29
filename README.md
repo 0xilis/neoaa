@@ -56,7 +56,7 @@ Commands:
  list: list the contents of an archive.
  wrap: archive a singular file.
  unwrap: extract a singular file from an archive.
- version: display version of aa
+ version: display version of neoaa
 
 Options:
 

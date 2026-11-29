@@ -56,7 +56,7 @@ static void show_help(void) {
     printf(" list: list the contents of an archive.\n");
     printf(" wrap: archive a singular file.\n");
     printf(" unwrap: extract a singular file from an archive.\n");
-    printf(" version: display version of aa\n");
+    printf(" version: display version of neoaa\n");
     printf("\n");
     printf("Options:\n\n");
     printf(" -i: path to the input file or directory.\n");
