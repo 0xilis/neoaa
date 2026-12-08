@@ -335,6 +335,7 @@ static int extract_archive_to_path(const char *inputPath, const char *outputPath
 
     fclose(fp);
 
+#ifndef EXCLUDE_AEA_SUPPORT
     if (memcmp(magic, "AEA1", 4) == 0) {
         if (neo_aea_extract_to_path(inputPath, outputPath, NULL, NULL, NULL, 0, NULL, 0) != 0) {
             fprintf(stderr, "Failed to extract AEA archive.\n");
@@ -343,6 +344,7 @@ static int extract_archive_to_path(const char *inputPath, const char *outputPath
 
         return 0;
     }
+#endif
 
     /* If not AEA, assume AA01 / YAA1... */
     if (neo_aa_extract_aar_to_path_err(inputPath, outputPath) != 0) {
@@ -429,7 +431,11 @@ int main(int argc, const char * argv[]) {
             printf("Usage: neoaa extract --input <input> --output <output>\n\n");
             printf("Options:\n");
             printf("-i, --input <input>    path to the input aar/aea to extract\n");
+#ifndef EXCLUDE_AEA_SUPPORT
             printf("-o, --output <output>  path to the output directory for aar, or output file for aea\n\n");
+#else
+            printf("-o, --output <output>  path to the output directory for aar\n\n");
+#endif
         } else if (NEOAA_CMD_LIST == neoaaCommand) {
             printf("Usage: neoaa list --input <input>\n\n");
             printf("Options:\n");
@@ -487,7 +493,7 @@ int main(int argc, const char * argv[]) {
     
     /* NEOAA_CMD_VERSION is the only command where inputPath is not needed */
     if (NEOAA_CMD_VERSION == neoaaCommand) {
-        printf("1.0 Beta 4\n");
+        printf("1.0 Beta 5\n");
         return 0;
     }
     if (!inputPath) {
