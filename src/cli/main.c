@@ -180,7 +180,16 @@ static void add_file_in_neo_aa(const char *inputPath, const char *outputPath, co
     memcpy(itemList, rawInput->items, rawInput->itemCount * sizeof(NeoAAArchiveItem));
     itemList[rawInput->itemCount] = item;
     free(plainInputArchive);
-    NeoAAArchivePlain archive = neo_aa_archive_plain_create_with_items_nocopy(itemList, rawInput->itemCount + 1);
+    /*
+     * NOTE: We *NEED* to use the copy variant here instead of nocopy
+     * This is as with our itemList, we hold pointers to items that
+     * are on the rawInput NeoAAArchivePlain. So, when we do the following
+     * neo_aa_archive_plain_destroy_nozero(rawInput) call, we inadvertinely
+     * make itemList VLA unsafe to use as it holds pointers that have
+     * been already free'd. The regular variant of the function does the copying
+     * for us, thus is safe for our use, even if it does sadly indicate slowness...
+     */
+    NeoAAArchivePlain archive = neo_aa_archive_plain_create_with_items(itemList, rawInput->itemCount + 1);
     neo_aa_archive_plain_destroy_nozero(rawInput);
     if (!archive) {
         fprintf(stderr,"Failed to create NeoAAArchivePlain\n");
