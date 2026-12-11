@@ -177,7 +177,7 @@ static void add_file_in_neo_aa(const char *inputPath, const char *outputPath, co
     NeoAAArchivePlain rawInput = plainInputArchive->raw;
     /* VLAs are ugly but eh */
     NeoAAArchiveItem itemList[rawInput->itemCount + 1];
-    memcpy(itemList, rawInput->items, rawInput->itemCount);
+    memcpy(itemList, rawInput->items, rawInput->itemCount * sizeof(NeoAAArchiveItem));
     itemList[rawInput->itemCount] = item;
     free(plainInputArchive);
     NeoAAArchivePlain archive = neo_aa_archive_plain_create_with_items_nocopy(itemList, rawInput->itemCount + 1);
