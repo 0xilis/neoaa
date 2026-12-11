@@ -386,6 +386,10 @@ int main(int argc, const char * argv[]) {
         neoaaCommand = NEOAA_CMD_UNWRAP;
     } else if (strncmp(commandString, "version", 7) == 0) {
         neoaaCommand = NEOAA_CMD_VERSION;
+    } else if (strncmp(commandString, "-version", 8) == 0) {
+        neoaaCommand = NEOAA_CMD_VERSION;
+    } else if (strncmp(commandString, "--version", 9) == 0) {
+        neoaaCommand = NEOAA_CMD_VERSION;
     } else if (strncmp(commandString, "-h", 2) == 0) {
         /* If the user uses -h without a command, show help */
         show_help();
