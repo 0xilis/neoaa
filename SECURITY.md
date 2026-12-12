@@ -4,7 +4,7 @@ neoaa/LNAA is meant for public use of the `.aar` file format, and is not meant t
 
 To report a security issue with the library code, please use the GitHub Security Advisory ["Report a Vulnerability"](https://github.com/0xilis/libNeoAppleArchive/security/advisories/new) tab on libNeoAppleArchive page.
 
-The CLI code itself is much smaller than the library code, and also much less likely and expected to contain vulnerabilities. Nonetheless, if you do find an issue with the CLI code, please use the GitHub Security Advisory ["Report a Vulnerability"](https://github.com/0xilis/libNeoAppleArchive/security/advisories/new) tab on neoaa page.
+The CLI code itself is much smaller than the library code, and also much less likely and expected to contain vulnerabilities. Nonetheless, if you do find an issue with the CLI code, please use the GitHub Security Advisory ["Report a Vulnerability"](https://github.com/0xilis/neoaa/security/advisories/new) tab on neoaa page.
 
 I will send a response indicating the next steps in handling your report. After the initial reply to your report, I will keep you informed of the progress towards a fix and full announcement, and may ask for additional information or guidance.
 
