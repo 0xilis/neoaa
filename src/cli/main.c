@@ -44,6 +44,7 @@ typedef enum {
     NEOAA_CMD_WRAP,
     NEOAA_CMD_UNWRAP,
     NEOAA_CMD_VERSION,
+    NEOAA_CMD_DECOMPRESS,
 } NeoAACommand;
 
 extern char *optarg;
@@ -390,6 +391,8 @@ int main(int argc, const char * argv[]) {
         neoaaCommand = NEOAA_CMD_VERSION;
     } else if (strncmp(commandString, "--version", 9) == 0) {
         neoaaCommand = NEOAA_CMD_VERSION;
+    } else if (strncmp(commandString, "decompress", 10) == 0) {
+        neoaaCommand = NEOAA_CMD_DECOMPRESS;
     } else if (strncmp(commandString, "-h", 2) == 0) {
         /* If the user uses -h without a command, show help */
         show_help();
@@ -561,6 +564,20 @@ int main(int argc, const char * argv[]) {
         /* Write the archive */
         neo_aa_archive_plain_compress_write_path(archive, compress, outputPath);
         neo_aa_archive_plain_destroy_nozero(archive);
+    } else if (NEOAA_CMD_DECOMPRESS == neoaaCommand) {
+        if (!outputPath) {
+            printf("No -o specified.\n");
+            return 0;
+        }
+        NeoArchiveGeneric generic = neo_aa_archive_generic_from_path(inputPath);
+        if (generic && generic->raw) {
+            NeoArchivePlain plain = generic->raw;
+            free(generic);
+            neo_aa_archive_plain_write_path(plain, outputPath);
+            neo_aa_archive_plain_destroy(plain);
+        } else {
+            printf("Failed to decompress archive.\n");
+        }
     }
     return 0;
 }
