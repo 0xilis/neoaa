@@ -476,6 +476,12 @@ int main(int argc, const char * argv[]) {
             printf("-i, --input <input>    path to the input aar to unwrap\n");
             printf("-o, --output <output>  path to the output file from the aar\n");
             printf("-p, --path <path>      path of the file in the aar to unwrap\n\n");
+        } else if (NEOAA_CMD_DECOMPRESS == neoaaCommand) {
+            printf("Usage: neoaa decompress --input <input> --output <output>\n\n");
+            printf("Options:\n");
+            printf("-i, --input <input>    path to the input aar to decompress\n");
+            printf("-o, --output <output>  path to the output aar to write\n");
+            printf("-a, --algorithm <alg>  (optional) for recompressing after decompress, specify the algorithm\n\n");
         } else {
             show_help();
             return 0;
