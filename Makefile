@@ -22,6 +22,18 @@ else
 MANIFEST_OBJ = 
 endif
 
+DEBUG ?= 0
+
+ifeq ($(DEBUG),1)
+ifeq ($(OS),Windows_NT) 
+  # AddressSanitizer not available on Windows under ucrt64
+else
+  CFLAGS += -fsanitize=address -g -DDEBUG=1
+  LDFLAGS += -fsanitize=address
+  LNAACFLAGS += DEBUG=1
+endif
+endif
+
 LZFSE_DIR = src/lib/libNeoAppleArchive/compression/lzfse
 BUILD_LZFSE_DIR = ../../../build/lzfse
 
@@ -36,7 +48,7 @@ output: $(buildDir) $(MANIFEST_OBJ)
 	@ # Build libNeoAppleArchive submodule
 	@echo "building libNeoAppleArchive..."
 
-	$(MAKE) -C $(NEOAPPLEARCHIVE_DIR) EXCLUDE_AEA_SUPPORT=$(EXCLUDE_AEA_SUPPORT)
+	$(MAKE) -C $(NEOAPPLEARCHIVE_DIR) $(LNAACFLAGS) EXCLUDE_AEA_SUPPORT=$(EXCLUDE_AEA_SUPPORT)
 	@mv src/lib/build/usr/lib/libNeoAppleArchive.a build/usr/lib/libNeoAppleArchive.a
 
 	@ # Build neoaa CLI tool

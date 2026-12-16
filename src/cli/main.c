@@ -55,6 +55,7 @@ static void show_help(void) {
     printf(" archive: archive the contents of a directory.\n");
     printf(" extract: extract files from an archive.\n");
     printf(" list: list the contents of an archive.\n");
+    printf(" decompress: decompress an archive to RAW (no AEA support currently).\n");
     printf(" wrap: archive a singular file.\n");
     printf(" unwrap: extract a singular file from an archive.\n");
     printf(" version: display version of neoaa\n");
@@ -498,6 +499,12 @@ int main(int argc, const char * argv[]) {
             compress = NEO_AA_COMPRESSION_LZRAVEN;
         } else if (!strncmp(algorithmString, "lzma", 4)) {
             compress = NEO_AA_COMPRESSION_LZMA;
+        } else if (!strncmp(algorithmString, "lz4", 3)) {
+            printf("lz4 is currently not supported, using lzma instead...\n");
+            compress = NEO_AA_COMPRESSION_LZMA;
+        } else if (!strncmp(algorithmString, "lzvn", 4)) {
+            printf("lzvn is currently not supported, using lzfse instead...\n");
+            compress = NEO_AA_COMPRESSION_LZFSE;
         } else {
             /* Default compression is LZFSE */
             compress = NEO_AA_COMPRESSION_LZFSE;
@@ -509,7 +516,11 @@ int main(int argc, const char * argv[]) {
     
     /* NEOAA_CMD_VERSION is the only command where inputPath is not needed */
     if (NEOAA_CMD_VERSION == neoaaCommand) {
-        printf("1.0 Beta 5\n");
+        printf("1.0 Beta 5");
+#ifdef DEBUG
+        printf(" (debug)");
+#endif
+        printf("\n");
         return 0;
     }
     if (!inputPath) {
@@ -572,8 +583,15 @@ int main(int argc, const char * argv[]) {
         NeoArchiveGeneric generic = neo_aa_archive_generic_from_path(inputPath);
         if (generic && generic->raw) {
             NeoArchivePlain plain = generic->raw;
+            if (algorithmString && generic->compression == compress) {
+                printf("Warning: Recompressing to the same compression format the archive already is (-a with decompress specifies what to recompress to later if wanted, not what the original archive was!)\n");
+            }
             free(generic);
-            neo_aa_archive_plain_write_path(plain, outputPath);
+            if (algorithmString) {
+                neo_aa_archive_plain_compress_write_path(plain, compress, outputPath);
+            } else {
+                neo_aa_archive_plain_write_path(plain, outputPath);
+            }
             neo_aa_archive_plain_destroy(plain);
         } else {
             printf("Failed to decompress archive.\n");
